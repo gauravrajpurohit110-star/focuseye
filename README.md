@@ -47,13 +47,46 @@ Click the **FOCUSEYE** icon in your browser toolbar (or the `⚙` icon on the fl
 
 ---
 
-## Installation (Chrome / Brave / Edge)
+## Installation (Windows, macOS & Linux)
 
-1. Download the latest release zip from **Releases** (or clone this repository) and extract it.
-2. Open `chrome://extensions` (or `brave://extensions` / `edge://extensions`).
-3. Turn **Developer mode** ON (top-right).
-4. Click **Load unpacked** and select the extracted `FOCUSEYE` folder.
-5. Open any YouTube video, click **Enable** on the **FOCUSEYE** pill, and allow camera access when prompted.
+### Option A: One-Line Installer Script (Recommended)
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/gauravrajpurohit110-star/focuseye/main/scripts/install.ps1 | iex
+```
+*(Downloads the latest release to `%LOCALAPPDATA%\FOCUSEYE`, copies the path to your clipboard, and opens your browser's Extensions page.)*
+
+**macOS & Linux (Terminal):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/gauravrajpurohit110-star/focuseye/main/scripts/install.sh | bash
+```
+*(Downloads & extracts FOCUSEYE to `~/.local/share/focuseye` on Linux or `~/Library/Application Support/FOCUSEYE` on macOS.)*
+
+---
+
+### Option B: Manual Download / Git Clone
+
+1. Download **`FOCUSEYE-v2.0.0.zip`** from [Releases](https://github.com/gauravrajpurohit110-star/focuseye/releases) and extract it (or run `git clone https://github.com/gauravrajpurohit110-star/focuseye.git`).
+
+---
+
+## Browser Setup Guide (Chrome / Brave / Edge)
+
+1. **Open the Extensions Page** in your browser:
+   - **Google Chrome:** `chrome://extensions`
+   - **Brave Browser:** `brave://extensions`
+   - **Microsoft Edge:** `edge://extensions`
+2. Turn **Developer mode** **ON** (toggle in the top-right corner).
+3. Click **Load unpacked** (top-left) and select the extracted **FOCUSEYE** folder (on Windows, press `Ctrl + V` if you used the installer script).
+4. **Pin FOCUSEYE (Optional):** Click the puzzle-piece Extensions icon in your browser toolbar and pin **FOCUSEYE** for quick timer adjustments.
+
+### First-Time Use on YouTube
+1. Open any YouTube video (`/watch`, `/shorts/...`, or `/live/...`) and press **Play**.
+2. Click **Enable** on the compact **FOCUSEYE** pill in the top-right corner of the video.
+3. Click **Allow** when your browser asks for **Camera permission** on `youtube.com`.
+   - *Brave note:* If camera access was previously blocked, click the **lock / camera icon** in Brave's address bar → set **Camera** to **Allow** → click **Enable** again.
+4. Click the **FOCUSEYE** toolbar icon (or `⚙` on the pill) anytime to adjust **Defocus Pause Time**, **Motivation Clip Time**, or **Hide Pill**.
 
 ---
 
