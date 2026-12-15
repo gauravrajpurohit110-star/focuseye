@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FOCUSEYE</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #f0f6fc;
+      --muted: #8b949e;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12px;
+      user-select: none;
+    }
+    .pill {
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      gap: 4px;
+    }
+    .left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+    .dot.active { background: var(--green); box-shadow: 0 0 6px rgba(16,185,129,0.6); }
+    .dot.paused { background: var(--amber); }
+    .dot.away { background: var(--red); }
+    .status {
+      font-weight: 600;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    button {
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-on { background: var(--cyan); color: #05131a; }
+    .btn-off { background: #21262d; color: var(--text); border: 1px solid var(--border); }
+    .btn-icon { background: transparent; color: var(--muted); padding: 2px 4px; font-size: 12px; border-radius: 6px; }
+    .btn-icon:hover { color: var(--text); }
+
+    .drawer {
+      display: none;
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      overflow-y: auto;
+    }
+    .drawer.open { display: block; }
+    .detail {
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 0;
+    }
+    .sub { color: var(--muted); font-size: 10px; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); margin-top: 4px; }
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+    .preview-wrap {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 2px;
+      height: 2px;
+      opacity: 0.01;
+      pointer-events: none;
+    }
+    .preview-wrap.visible {
+      position: static;
+      width: auto;
+      height: auto;
+      opacity: 1;
+      pointer-events: auto;
+      margin: 0 12px 12px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+    video {
+      width: 100%;
+      height: auto;
+      display: block;
+      transform: scaleX(-1);
+    }
+  </style>
+</head>
+<body>
+  <div class="pill">
+    <div class="left">
+      <span id="dot" class="dot"></span>
+      <span id="statusShort" class="status">FOCUSEYE</span>
+    </div>
+    <div class="actions">
+      <button id="toggleBtn" class="btn-on">Enable</button>
+      <button id="gearBtn" class="btn-icon" title="Settings">&#9881;</button>
+    </div>
+  </div>
+
+  <div id="drawer" class="drawer">
+    <div id="detailText" class="detail">Zero-idle battery mode. Click Enable to guard focus.</div>
+
+    <div class="row">
+      <span>Focus Sound Cues</span>
+      <input type="checkbox" id="soundToggle" checked />
+    </div>
+    <div class="row">
+      <span>Motivation Clip</span>
+      <input type="checkbox" id="reminderToggle" checked />
+    </div>
+    <div class="row">
+      <span>Auto-Resume on Return</span>
+      <input type="checkbox" id="autoResumeToggle" checked />
+    </div>
+    <div class="row">
+      <span>Mini Camera Preview</span>
+      <input type="checkbox" id="previewToggle" />
+    </div>
+
+    <div style="margin-top: 8px;">
+      <div class="row" style="margin: 0;">
+        <span>Defocus Pause Time</span>
+        <span id="graceVal" class="sub">2.0s</span>
+      </div>
+      <input type="range" id="graceSlider" min="0.5" max="10.0" step="0.5" value="2.0" />
+    </div>
+
+    <div style="margin-top: 6px;">
+      <div class="row" style="margin: 0;">
+        <span>Motivation Clip Time</span>
+        <span id="motivVal" class="sub">10s</span>
+      </div>
+      <input type="range" id="motivSlider" min="3" max="30" step="1" value="10" />
+    </div>
+
+    <div class="row" style="margin-top: 8px;">
+      <span>Battery Mode</span>
+      <select id="fpsSelect">
+        <option value="2">Ultra Saver (2 FPS)</option>
+        <option value="3" selected>Balanced (3 FPS)</option>
+        <option value="5">Snappy (5 FPS)</option>
+      </select>
+    </div>
+
+    <div class="row" style="margin-top: 8px; gap: 6px;">
+      <button id="testSoundBtn" class="btn-off" style="flex: 1; border-radius: 7px; padding: 5px 8px;">Test Clip</button>
+      <button id="hidePillBtn" class="btn-off" style="flex: 1; border-radius: 7px; padding: 5px 8px;">Hide Pill</button>
+    </div>
+  </div>
+
+  <div id="previewWrap" class="preview-wrap">
+    <video id="camVideo" autoplay playsinline muted></video>
+  </div>
+
+  <script type="module" src="guard_frame.js"></script>
+</body>
+</html>

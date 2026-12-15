@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "FOCUSEYE",
+  "version": "2.0.0",
+  "description": "Anti-distraction YouTube study guard: auto-pauses when you look away or switch tabs, plays motivation cues, and resumes when you look back.",
+  "permissions": [
+    "tabs",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "*://*.youtube.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "FOCUSEYE"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": ["audio_cues_classic.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "guard_frame.html",
+        "guard_frame.js",
+        "vendor/*"
+      ],
+      "matches": ["*://*.youtube.com/*"]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  }
+}
