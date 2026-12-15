@@ -195,8 +195,20 @@
       </select>
     </div>
 
+    <div style="margin-top: 6px;">
+      <div class="row" style="margin: 0;">
+        <span>Custom Sound (MP3)</span>
+        <span id="clipName" class="sub">Default Chime</span>
+      </div>
+      <div class="row" style="margin-top: 4px; gap: 6px;">
+        <button id="uploadClipBtn" class="btn-off" style="flex: 1; border-radius: 7px; padding: 4px 6px;">Choose MP3</button>
+        <button id="clearClipBtn" class="btn-off" style="border-radius: 7px; padding: 4px 8px;">Reset</button>
+      </div>
+      <input type="file" id="clipFileInput" accept="audio/*,.mp3" style="display: none;" />
+    </div>
+
     <div class="row" style="margin-top: 8px; gap: 6px;">
-      <button id="testSoundBtn" class="btn-off" style="flex: 1; border-radius: 7px; padding: 5px 8px;">Test Clip</button>
+      <button id="testSoundBtn" class="btn-off" style="flex: 1; border-radius: 7px; padding: 5px 8px;">Test Sound</button>
       <button id="hidePillBtn" class="btn-off" style="flex: 1; border-radius: 7px; padding: 5px 8px;">Hide Pill</button>
     </div>
   </div>

@@ -84,6 +84,18 @@
       <span>Auto-Resume on Refocus</span>
       <input type="checkbox" id="autoResumeToggle" checked />
     </div>
+
+    <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border);">
+      <div class="row" style="margin: 0 0 6px;">
+        <span>Custom Motivation MP3</span>
+        <span id="clipName" class="val">Default Chime</span>
+      </div>
+      <div style="display: flex; gap: 6px;">
+        <button id="uploadClipBtn" class="secondary" style="flex: 1; margin: 0; padding: 6px;">Choose MP3</button>
+        <button id="clearClipBtn" class="secondary" style="width: auto; margin: 0; padding: 6px 10px;">Reset</button>
+      </div>
+      <input type="file" id="clipFileInput" accept="audio/*,.mp3" class="hidden" />
+    </div>
   </div>
 
   <button id="enableBtn" class="primary hidden">Enable on This Video</button>

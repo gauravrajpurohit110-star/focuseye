@@ -21,6 +21,10 @@ const motivVal = document.getElementById("motivVal");
 const fpsSelect = document.getElementById("fpsSelect");
 const testSoundBtn = document.getElementById("testSoundBtn");
 const hidePillBtn = document.getElementById("hidePillBtn");
+const uploadClipBtn = document.getElementById("uploadClipBtn");
+const clearClipBtn = document.getElementById("clearClipBtn");
+const clipFileInput = document.getElementById("clipFileInput");
+const clipNameEl = document.getElementById("clipName");
 const previewWrap = document.getElementById("previewWrap");
 const camVideo = document.getElementById("camVideo");
 
@@ -46,32 +50,28 @@ let motivationPlayed = false;
 let lastTimestampMs = 0;
 let lifecycleQueue = Promise.resolve();
 let permissionVerified = false;
-let lastClipIndex = -1;
+let customClipDataUrl = "";
 let activeClipAudio = null;
 
 function playMotivationSound() {
-  const count = 6;
-  let idx = Math.floor(Math.random() * count);
-  if (idx === lastClipIndex) {
-    idx = (idx + 1 + Math.floor(Math.random() * (count - 1))) % count;
-  }
-  lastClipIndex = idx;
-
-  sendToParent({ type: "PLAY_CUE", cue: "distracted" });
-  try {
-    if (activeClipAudio) {
-      activeClipAudio.pause();
-      activeClipAudio = null;
+  if (customClipDataUrl) {
+    try {
+      if (activeClipAudio) {
+        activeClipAudio.pause();
+        activeClipAudio = null;
+      }
+      const audio = new Audio(customClipDataUrl);
+      audio.volume = 0.9;
+      activeClipAudio = audio;
+      audio.play().catch(() => {
+        sendToParent({ type: "PLAY_CUE", cue: "reminder" });
+      });
+      return;
+    } catch {
+      // Fallback to gentle chime
     }
-    const audio = new Audio(`./vendor/clips/m${idx + 1}.mp3`);
-    audio.volume = 0.9;
-    activeClipAudio = audio;
-    audio.play().catch(() => {
-      sendToParent({ type: "PLAY_MOTIVATION_FALLBACK", index: idx });
-    });
-  } catch {
-    sendToParent({ type: "PLAY_MOTIVATION_FALLBACK", index: idx });
   }
+  sendToParent({ type: "PLAY_CUE", cue: "reminder" });
 }
 
 function sendToParent(payload) {
@@ -85,7 +85,7 @@ function setStatus(shortLabel, cls, detail) {
 }
 
 function updatePanelSize() {
-  const height = drawerOpen ? (previewToggle.checked ? 455 : 355) : 32;
+  const height = drawerOpen ? (previewToggle.checked ? 500 : 405) : 32;
   const width = drawerOpen ? 275 : 186;
   sendToParent({ type: "RESIZE_PANEL", width, height, open: drawerOpen });
 }
@@ -111,7 +111,9 @@ async function loadSettings() {
     autoResume: true,
     graceSec: 2.0,
     motivationSec: 10,
-    fps: 3
+    fps: 3,
+    customClipName: "",
+    customClipDataUrl: ""
   });
   guardEnabled = Boolean(data.guardEnabled);
   soundToggle.checked = data.soundEnabled;
@@ -122,6 +124,8 @@ async function loadSettings() {
   motivSlider.value = String(data.motivationSec);
   motivVal.textContent = `${Number(data.motivationSec)}s`;
   fpsSelect.value = String(data.fps);
+  customClipDataUrl = data.customClipDataUrl || "";
+  clipNameEl.textContent = data.customClipName || "Default Chime";
 
   toggleBtn.textContent = guardEnabled ? "Off" : "Enable";
   toggleBtn.className = guardEnabled ? "btn-off" : "btn-on";
@@ -550,9 +554,43 @@ motivSlider.addEventListener("input", () => {
   el.addEventListener("change", saveSettings);
 });
 
+uploadClipBtn.addEventListener("click", () => {
+  clipFileInput.click();
+});
+
+clipFileInput.addEventListener("change", () => {
+  const file = clipFileInput.files?.[0];
+  if (!file) return;
+  if (file.size > 3 * 1024 * 1024) {
+    clipNameEl.textContent = "Max 3MB!";
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const dataUrl = String(reader.result || "");
+    customClipDataUrl = dataUrl;
+    clipNameEl.textContent = file.name;
+    chrome.storage.local.set({ customClipName: file.name, customClipDataUrl: dataUrl });
+  };
+  reader.readAsDataURL(file);
+  clipFileInput.value = "";
+});
+
+clearClipBtn.addEventListener("click", () => {
+  customClipDataUrl = "";
+  clipNameEl.textContent = "Default Chime";
+  chrome.storage.local.remove(["customClipName", "customClipDataUrl"]);
+});
+
 // Live-sync changes made from the extension toolbar popup
 chrome.storage?.onChanged?.addListener((changes, area) => {
   if (area !== "local") return;
+  if (changes.customClipDataUrl) {
+    customClipDataUrl = changes.customClipDataUrl.newValue || "";
+  }
+  if (changes.customClipName) {
+    clipNameEl.textContent = changes.customClipName.newValue || "Default Chime";
+  }
   if (changes.graceSec) {
     graceSlider.value = String(changes.graceSec.newValue);
     graceVal.textContent = `${Number(changes.graceSec.newValue).toFixed(1)}s`;

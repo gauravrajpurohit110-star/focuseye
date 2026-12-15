@@ -11,6 +11,10 @@ const motivVal = document.getElementById("motivVal");
 const soundToggle = document.getElementById("soundToggle");
 const reminderToggle = document.getElementById("reminderToggle");
 const autoResumeToggle = document.getElementById("autoResumeToggle");
+const clipNameEl = document.getElementById("clipName");
+const uploadClipBtn = document.getElementById("uploadClipBtn");
+const clearClipBtn = document.getElementById("clearClipBtn");
+const clipFileInput = document.getElementById("clipFileInput");
 
 let activeTabId = null;
 
@@ -21,7 +25,8 @@ async function loadSettings() {
     motivationSec: 10,
     soundEnabled: true,
     reminderEnabled: true,
-    autoResume: true
+    autoResume: true,
+    customClipName: ""
   });
   graceSlider.value = String(data.graceSec);
   graceVal.textContent = `${Number(data.graceSec).toFixed(1)}s`;
@@ -30,6 +35,7 @@ async function loadSettings() {
   soundToggle.checked = Boolean(data.soundEnabled);
   reminderToggle.checked = Boolean(data.reminderEnabled);
   autoResumeToggle.checked = Boolean(data.autoResume);
+  clipNameEl.textContent = data.customClipName || "Default Chime";
   return data;
 }
 
@@ -55,6 +61,32 @@ motivSlider.addEventListener("input", () => {
 
 [soundToggle, reminderToggle, autoResumeToggle].forEach((el) => {
   el.addEventListener("change", saveSettings);
+});
+
+uploadClipBtn.addEventListener("click", () => {
+  clipFileInput.click();
+});
+
+clipFileInput.addEventListener("change", () => {
+  const file = clipFileInput.files?.[0];
+  if (!file) return;
+  if (file.size > 3 * 1024 * 1024) {
+    clipNameEl.textContent = "Max 3MB!";
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const dataUrl = String(reader.result || "");
+    clipNameEl.textContent = file.name;
+    chrome.storage.local.set({ customClipName: file.name, customClipDataUrl: dataUrl });
+  };
+  reader.readAsDataURL(file);
+  clipFileInput.value = "";
+});
+
+clearClipBtn.addEventListener("click", () => {
+  clipNameEl.textContent = "Default Chime";
+  chrome.storage.local.remove(["customClipName", "customClipDataUrl"]);
 });
 
 async function init() {

@@ -25,8 +25,8 @@ Whether you turn your head to talk to someone, look down at your phone, close yo
 ### 2. Smart Two-Stage "Both Eyes" Auto-Resume
 Unlike basic face detectors that accidentally unpause on a side profile or passing shadow, FOCUSEYE verifies that **both eyes are open and looking at the screen** before resuming playback. If you manually pause the video yourself, FOCUSEYE respects your pause and never overrides it.
 
-### 3. Gentle Motivation Nudges to Bring You Back
-If you stay distracted past your configured timer (default **10s**), FOCUSEYE plays a random spoken motivational cue to snap you out of the distraction and bring you back to your study session.
+### 3. Custom Motivation Sound & Gentle Nudges
+If you stay distracted past your configured timer (default **10s**), FOCUSEYE plays a gentle focus chime—or **any custom `.mp3` motivation clip** you upload in the extension settings—to snap you out of the distraction and bring you back to your study session.
 
 ### 4. Built for Laptop Battery & Real-World Comfort
 - **Zero-Idle Camera:** The webcam turns **completely OFF (`0W`)** when you are searching or scrolling YouTube feeds, when a video is manually paused, or when you switch tabs.
@@ -41,7 +41,8 @@ If you stay distracted past your configured timer (default **10s**), FOCUSEYE pl
 Click the **FOCUSEYE** icon in your browser toolbar (or the `⚙` icon on the floating pill) to customize:
 - **Defocus Pause Time** (`0.5s – 10.0s`)
 - **Motivation Clip Time** (`3s – 30s`)
-- **Focus Sound & Voice Clips** (On / Off)
+- **Custom Sound (MP3):** Upload any `.mp3` / audio clip (`<= 3 MB`) or reset to the built-in chime
+- **Focus Sound & Chimes** (On / Off)
 - **Auto-Resume on Refocus** (On / Off)
 - **Hide / Show Floating Pill**
 
@@ -94,5 +95,5 @@ curl -fsSL https://raw.githubusercontent.com/gauravrajpurohit110-star/focuseye/m
 
 - **Platform:** Chrome / Chromium Manifest V3 Extension (`tabs`, `storage`, `scripting`)
 - **On-Device Vision:** MediaPipe `FaceLandmarker` (WebAssembly + `face_landmarker.task`)
-- **Audio Cues:** Web Audio API & bundled offline MP3 voice clips
+- **Audio Cues:** Web Audio API + user-uploaded custom MP3 support (`chrome.storage.local`)
 - **UI:** HTML5, CSS3, Vanilla JavaScript
