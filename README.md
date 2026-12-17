@@ -97,3 +97,13 @@ curl -fsSL https://raw.githubusercontent.com/gauravrajpurohit110-star/focuseye/m
 - **On-Device Vision:** MediaPipe `FaceLandmarker` (WebAssembly + `face_landmarker.task`)
 - **Audio Cues:** Web Audio API + user-uploaded custom MP3 support (`chrome.storage.local`)
 - **UI:** HTML5, CSS3, Vanilla JavaScript
+
+---
+
+## Author & License
+
+**Developed by Gaurav Rajpurohit**
+- GitHub: https://github.com/gauravrajpurohit110-star
+- LinkedIn: https://www.linkedin.com/in/gaurav-rajpurohit-2795a53b7
+
+> **All Rights Reserved.** Unauthorized scraping, AI agent cloning, or derivative distribution is prohibited without written permission (see `LICENSE` and `llms.txt`).
